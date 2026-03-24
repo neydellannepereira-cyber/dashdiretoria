@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Diretoria de Vendas – Indiana</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Fundo claro exatamente como identidade Indiana BI */
+  --bg:        #f0f4fa;
+  --white:     #ffffff;
+  --panel:     #ffffff;
+  --slate:     #f5f7fc;
+
+  /* Azuis institucionais */
+  --navy:      #002060;
+  --blue:      #0070C0;
+  --sky:       #00A8E8;
+  --blue-mid:  #1565c0;
+
+  /* Sidebar / header azul gradiente como no screenshot */
+  --sidebar:   linear-gradient(160deg,#0a2d6e 0%,#1565c0 60%,#1976d2 100%);
+  --header-bg: linear-gradient(90deg,#002060 0%,#0070C0 100%);
+
+  /* Texto */
+  --text:      #1a2740;
+  --muted:     #5a7290;
+  --dim:       #94a8c0;
+
+  /* Bordas */
+  --border:    #dce8f5;
+  --line:      #eaf1f9;
+
+  /* Semântica */
+  --green:     #00875a;
+  --gbg:       #e3f5ec;
+  --red:       #c0392b;
+  --rbg:       #fdecea;
+  --amber:     #b45309;
+  --abg:       #fef3c7;
+
+  --font:'Sora',sans-serif;
+  --body:'DM Sans',sans-serif;
+  --r:8px;
+  --sh:0 2px 12px rgba(0,32,96,.08);
+  --sh2:0 4px 20px rgba(0,32,96,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── LAYOUT: sidebar left + main right ── */
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--sidebar);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+  box-shadow:3px 0 16px rgba(0,32,96,.18);
+}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px}
+
+.sb-logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo img{height:auto;width:150px;max-width:150px;display:block;filter:brightness(0) invert(1);}
+
+.sb-title{padding:18px 18px 6px}
+.sb-label{font-family:var(--font);font-size:9px;font-weight:700;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+.sb-name{font-family:var(--font);font-size:13.5px;font-weight:800;color:#fff;line-height:1.2}
+
+.sb-divider{height:1px;background:rgba(255,255,255,.1);margin:12px 18px}
+
+.sb-section{padding:4px 10px}
+.sb-sec-label{font-family:var(--font);font-size:9px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1px;padding:8px 8px 4px}
+
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-radius:6px;margin-bottom:2px;
+  font-family:var(--font);font-size:12px;font-weight:500;color:rgba(255,255,255,.7);
+  cursor:pointer;transition:all .18s;user-select:none;
+}
+.sb-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.sb-item.active{background:rgba(255,255,255,.18);color:#fff;font-weight:700}
+.sb-item .sico{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+
+.sb-footer{
+  margin-top:auto;padding:14px 18px;
+  border-top:1px solid rgba(255,255,255,.1);
+  font-size:11px;color:rgba(255,255,255,.35);
+  font-family:var(--font);
+}
+.sb-footer span{color:rgba(255,255,255,.55);font-weight:600}
+
+/* ── MAIN AREA ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 1px 6px rgba(0,32,96,.06);
+  position:sticky;top:0;z-index:100;
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.page-title{font-family:var(--font);font-size:15px;font-weight:700;color:var(--navy)}
+.page-title small{font-size:11px;font-weight:400;color:var(--muted);margin-left:8px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.tbadge{font-family:var(--font);font-size:11px;font-weight:600;padding:4px 12px;border-radius:4px}
+.tbadge.b1{background:#e8f0fe;color:#1565c0;border:1px solid #c0d4f5}
+.tbadge.b2{background:#e3f5ec;color:#00875a;border:1px solid #b2dfcc}
+.dot{width:6px;height:6px;border-radius:50%;background:#00875a;display:inline-block;margin-right:4px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── FILTER BAR ── */
+.filters{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:8px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  box-shadow:0 1px 4px rgba(0,32,96,.04);
+}
+.flbl{font-family:var(--font);font-size:10px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.9px;white-space:nowrap}
+.fsep{width:1px;height:20px;background:var(--border)}
+select{
+  font-family:var(--body);font-size:12.5px;color:var(--text);
+  background:#f5f8fd;border:1.5px solid var(--border);
+  border-radius:6px;padding:5px 28px 5px 10px;outline:none;cursor:pointer;
+  transition:border .2s;min-width:148px;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a7290'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
+  background-color:#f5f8fd;
+}
+select:hover,select:focus{border-color:var(--blue)}
+.tglg{display:flex;border:1.5px solid var(--border);border-radius:6px;overflow:hidden}
+.tgl{padding:4px 13px;font-size:11.5px;font-weight:600;font-family:var(--font);cursor:pointer;background:#fff;color:var(--muted);border:none;outline:none;transition:all .18s;user-select:none}
+.tgl.on{background:var(--blue);color:#fff}
+.finfo{margin-left:auto;font-size:11px;color:var(--dim);font-style:italic}
+
+/* ── CONTENT ── */
+.content{padding:20px 24px 48px;flex:1;overflow-y:auto}
+
+/* ── SECTION TITLE ── */
+.stitle{
+  font-family:var(--font);font-size:10.5px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.stitle::before{content:'';width:3px;height:13px;background:var(--blue);border-radius:2px;flex-shrink:0}
+.stitle::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ── KPI CARDS ── */
+.kgrid{display:grid;gap:12px;margin-bottom:16px}
+.k5{grid-template-columns:repeat(5,1fr)}
+.k3{grid-template-columns:repeat(3,1fr)}
+
+.kcard{
+  background:var(--white);border-radius:var(--r);
+  box-shadow:var(--sh);padding:16px 16px 12px;
+  border-top:3px solid var(--blue);
+  position:relative;overflow:hidden;
+  transition:box-shadow .15s,transform .15s;
+  border:1px solid var(--border);border-top:3px solid var(--blue);
+}
+.kcard:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.kcard.gn{border-top-color:var(--green)}
+.kcard.rd{border-top-color:var(--red)}
+.kcard.am{border-top-color:var(--amber)}
+.kcard.cy{border-top-color:var(--sky)}
+.kcard.pu{border-top-color:#7c5cbf}
+
+.klbl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kval{font-family:var(--font);font-size:24px;font-weight:800;color:var(--navy);line-height:1;margin-bottom:5px;letter-spacing:-.3px}
+.kval.sm{font-size:19px}
+.ksub{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:3px}
+.kmeta{font-size:11px;color:var(--dim)}
+.kico{position:absolute;right:12px;top:12px;font-size:28px;opacity:.07}
+.kbar{margin-top:8px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.kbar-f{height:4px;border-radius:2px;background:var(--blue);transition:width .7s ease}
+.kbar-f.gn{background:var(--green)}.kbar-f.rd{background:var(--red)}.kbar-f.am{background:var(--amber)}
+
+.pill{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;font-family:var(--font)}
+.pill.up{background:var(--gbg);color:var(--green)}
+.pill.dn{background:var(--rbg);color:var(--red)}
+.pill.ne{background:var(--abg);color:var(--amber)}
+.pill.bl{background:#e8f0fe;color:#1565c0}
+
+/* ── GRIDS ── */
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.g64{display:grid;grid-template-columns:6fr 4fr;gap:14px;margin-bottom:16px}
+
+/* ── PANEL ── */
+.panel{
+  background:var(--white);border-radius:var(--r);
+  box-shadow:var(--sh);padding:16px 18px;
+  border:1px solid var(--border);
+}
+.ptitle{
+  font-family:var(--font);font-size:12px;font-weight:700;
+  color:var(--navy);margin-bottom:12px;
+  display:flex;align-items:center;gap:7px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+
+/* ── CANAL ── */
+.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:none}
+.ctag{font-family:var(--font);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.ctag.fis{background:#daeafa;color:#0058a5;border:1px solid #c0d8f5}
+.ctag.dig{background:#d8f2e8;color:#006638;border:1px solid #b2dfcc}
+.cbg{flex:1;height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.cfill{height:7px;border-radius:4px}
+.cpct{font-family:var(--font);font-size:13.5px;font-weight:800;min-width:36px;text-align:right;color:var(--navy)}
+.cval{font-size:12px;color:var(--muted);min-width:80px;text-align:right}
+
+/* ── CHART ── */
+.chart-wrap{background:var(--slate);border-radius:6px;padding:12px 8px 4px;margin-top:8px}
+
+/* ── IND TABLE ── */
+.ind-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ind-table th{
+  background:var(--navy);color:#fff;
+  font-family:var(--font);font-size:10px;font-weight:700;
+  padding:9px 11px;text-align:center;letter-spacing:.6px;text-transform:uppercase;
+}
+.ind-table th:first-child{text-align:left}
+.ind-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:center;font-size:13.5px}
+.ind-table td:first-child{text-align:left;font-weight:600;color:var(--navy);font-family:var(--font)}
+.ind-table tr:last-child td{border-bottom:none;background:#f0f6ff;font-weight:700;font-family:var(--font)}
+.ind-table tr:hover td{background:var(--slate)}
+.ind-cell{display:inline-block;padding:3px 9px;border-radius:4px;font-weight:700;font-size:13px;min-width:72px;text-align:center;font-family:var(--font)}
+.ind-cell.green{background:#c6efce;color:#276221;border:1px solid #a8d8b2}
+.ind-cell.yellow{background:#ffeb9c;color:#9c6500;border:1px solid #f0d060}
+.ind-cell.red{background:#ffc7ce;color:#9c0006;border:1px solid #f0a0a8}
+.ind-cell.empty{background:transparent;color:var(--dim);font-weight:400;font-size:11px;border:none}
+
+/* ── CAT TABLE ── */
+.cat-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cat-table th{
+  background:var(--navy);color:#fff;
+  font-family:var(--font);font-size:10px;font-weight:700;
+  padding:9px 11px;text-align:center;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;
+}
+.cat-table th:first-child{text-align:left;min-width:145px}
+.cat-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:center;font-size:13.5px}
+.cat-table td:first-child{text-align:left;font-weight:600;color:var(--navy);font-family:var(--font)}
+.cat-table tr:last-child td{border-bottom:none;background:#f0f6ff;font-weight:700}
+.cat-table tr:hover td{background:var(--slate)}
+.cat-pct{display:inline-block;padding:3px 8px;border-radius:4px;font-weight:700;font-size:13px;min-width:56px;text-align:center;font-family:var(--font)}
+.cat-pct.hi{background:#daeafa;color:#0058a5;border:1px solid #b8d4f0}
+.cat-pct.mid{background:#d8f2e8;color:#006638;border:1px solid #b2dfcc}
+.cat-pct.lo{background:#fff3e0;color:#7c4400;border:1px solid #f0d090}
+.cat-pct.emp{background:transparent;color:var(--dim);font-weight:400;font-size:11px;border:none}
+.ipc-badge{display:inline-block;background:#e8f0fe;color:#1565c0;font-family:var(--font);font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;border:1px solid #c0d4f5}
+
+/* ── REGIONAL TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl thead tr{background:var(--navy)}
+.tbl th{color:#fff;font-family:var(--font);font-size:10px;font-weight:700;padding:9px 12px;text-align:left;letter-spacing:.6px;text-transform:uppercase}
+.tbl th.r{text-align:right}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.tbl td.r{text-align:right;font-family:var(--font)}
+.tbl tbody tr:nth-child(even) td{background:#fafcff}
+.tbl tbody tr:hover td{background:#eef4ff}
+.tbl tbody tr:last-child td{border-bottom:none}
+
+/* SEMAPHORE */
+.sem{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600}
+.sem-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sem-dot.g{background:var(--green)}.sem-dot.r{background:var(--red)}.sem-dot.a{background:var(--amber)}.sem-dot.b{background:var(--blue)}
+
+.rbadge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700;font-family:var(--font);background:#e8f0fe;color:#1565c0;border:1px solid #c0d4f5}
+.rbadge.es{background:#e0f4fb;color:#006fa6;border-color:#9cc8ee}
+
+/* ── DIV CARDS ── */
+.dcmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.dcard{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;border:1px solid var(--border);border-top:3px solid var(--blue)}
+.dcard.es{border-top-color:var(--sky)}
+.dname{font-family:var(--font);font-size:13px;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:none}
+.dlbl{font-size:12.5px;color:var(--muted)}
+.dval{font-family:var(--font);font-size:13.5px;font-weight:700;color:var(--navy)}
+
+/* ── FOOTER ── */
+.footer{padding:12px 24px;color:var(--dim);font-size:11px;border-top:1px solid var(--border);background:#fff;text-align:center}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <img src="data:image/png;base64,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" alt="Indiana">
+    </div>
+    <div class="sb-title">
+      <div class="sb-label">Dashboard</div>
+      <div class="sb-name">Vendas Estratégico</div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-sec-label">Visualizações</div>
+
+      <div class="sb-item active" onclick="switchTab('exec',this)">
+        <span class="sico">⊞</span> Visão Executiva
+      </div>
+      <div class="sb-item" onclick="switchTab('div',this)">
+        <span class="sico">◫</span> Divisional
+      </div>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sb-section">
+      <div class="sb-sec-label">Indicadores</div>
+      <div class="sb-item"><span class="sico">📈</span> Projeção</div>
+      <div class="sb-item"><span class="sico">%</span> Participação</div>
+      <div class="sb-item"><span class="sico">🏪</span> Analítico Filiais</div>
+      <div class="sb-item"><span class="sico">📋</span> Ind. de Vendas</div>
+      <div class="sb-item"><span class="sico">⊟</span> Comparativo</div>
+      <div class="sb-item"><span class="sico">◎</span> Analítico Margem</div>
+      <div class="sb-item"><span class="sico">🎯</span> Metas</div>
+      <div class="sb-item"><span class="sico">💊</span> Vendas GLP-1</div>
+    </div>
+
+    <div class="sb-footer">
+      Última atualização:<br><span>23/03/2026 – 23:58</span>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title" id="page-title-text">Visão Executiva – Rede <small>| Diretoria de Vendas</small></div>
+      </div>
+      <div class="topbar-right">
+        <span class="tbadge b1"><span class="dot"></span>Dados Fictícios</span>
+        <span class="tbadge b2">Fev / 2026</span>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <span class="flbl">Período</span>
+      <div class="tglg">
+        <button class="tgl on" onclick="tgl(this)">Mensal</button>
+        <button class="tgl" onclick="tgl(this)">Acumulado</button>
+      </div>
+      <div class="fsep"></div>
+      <span class="flbl">Divisional</span>
+      <select id="sdiv" onchange="applyFilter()">
+        <option value="rede">Rede Completa</option>
+        <option value="mg">MG – Gervania</option>
+        <option value="esba">ES/BA – Lucimar</option>
+      </select>
+      <span class="flbl">Regional</span>
+      <select id="sreg" onchange="fillFilial()"><option value="">Todas</option></select>
+      <span class="flbl">Filial</span>
+      <select id="sfil"><option value="">Todas</option></select>
+      <span class="finfo" id="finfo">📍 293 filiais · 2 divisionais · 16 regionais</span>
+    </div>
+
+    <!-- CONTENT PAGES -->
+    <div class="content">
+
+      <!-- ABA 1 -->
+      <div id="page-exec" class="page-section">
+        <div class="stitle">Indicadores Executivos de Resultado</div>
+        <div class="kgrid k5" id="krow1"></div>
+        <div class="kgrid k3" id="krow2"></div>
+
+        <div class="g64">
+          <div class="panel">
+            <div class="ptitle">📊 Faturamento Mensal + Canal</div>
+            <div id="canal-block"></div>
+            <div class="chart-wrap">
+              <div style="font-family:var(--font);font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:.7px;margin-bottom:8px;text-transform:uppercase">Evolução Faturamento (R$ M)</div>
+              <svg id="bar-chart" width="100%" height="108" viewBox="0 0 580 108" style="overflow:visible"></svg>
+              <div style="font-size:10.5px;color:var(--dim);margin-top:4px">* Projeção Mar/26</div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ptitle">📋 Indicadores de Vendas</div>
+            <div id="ind-resumo"></div>
+          </div>
+        </div>
+
+        <div class="stitle">Participação por Categoria Foco</div>
+        <div class="panel" style="margin-bottom:16px;overflow-x:auto" id="cat-foco-table"></div>
+
+        <div class="stitle">Desempenho por Regional</div>
+        <div class="panel" style="margin-bottom:16px;overflow-x:auto" id="reg-table"></div>
+      </div>
+
+      <!-- ABA 2 -->
+      <div id="page-div" class="page-section" style="display:none">
+        <div class="stitle">Comparativo Divisional – Fev/2026</div>
+        <div class="dcmp" id="div-cards"></div>
+
+        <div class="stitle">Canal por Divisional</div>
+        <div class="g22" id="canal-div"></div>
+
+        <div class="stitle">Indicadores de Vendas por Divisional</div>
+        <div class="g22" id="ind-div"></div>
+
+        <div class="stitle">Categorias Foco – MG vs ES/BA</div>
+        <div class="g22" id="cat-div"></div>
+
+        <div class="stitle">Comparativo Geral – MG vs ES/BA vs Rede vs Meta</div>
+        <div class="panel" style="margin-bottom:16px;overflow-x:auto" id="cmp-table"></div>
+
+        <div class="stitle">Ranking por Regional</div>
+        <div class="g22" id="rank-div"></div>
+      </div>
+
+    </div><!-- end content -->
+
+    <div class="footer">Dashboard Diretoria de Vendas · Indiana Drogaria &amp; Perfumaria &nbsp;·&nbsp; Dados fictícios para validação &nbsp;·&nbsp; Fev/2026</div>
+  </div><!-- end main -->
+</div><!-- end layout -->
+
+<script>
+const DB={
+  "rede": {
+    "label": "Rede Completa",
+    "filiais": 293,
+    "regionais_count": 16,
+    "meses": {
+      "Jan": {
+        "fat_real": 39.4,
+        "fat_meta": 41.0,
+        "nps_real": 104.45,
+        "nps_meta": 100,
+        "mc_real": 103.45,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 103.96,
+        "prod_meta": 100
+      },
+      "Fev": {
+        "fat_real": 42.7,
+        "fat_meta": 45.0,
+        "nps_real": 104.61,
+        "nps_meta": 100,
+        "mc_real": 90.89,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 94.42,
+        "prod_meta": 100
+      },
+      "Mar": {
+        "fat_real": 44.1,
+        "fat_meta": 50.0,
+        "nps_real": 105.82,
+        "nps_meta": 100,
+        "mc_real": null,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 75.2,
+        "prod_meta": 100
+      }
+    },
+    "total": {
+      "fat_real": 126.2,
+      "fat_meta": 136.0,
+      "fat_pct": 92.79,
+      "nps_real": 104.95,
+      "nps_meta": 100,
+      "mc_real": 90.89,
+      "mc_meta": 100,
+      "aud_real": null,
+      "aud_meta": 100,
+      "prod_real": 313.5,
+      "prod_meta": 300
+    },
+    "kpis": {
+      "fat": 42.7,
+      "fat_meta": 45.0,
+      "cresc": 19.6,
+      "cresc_meta": 22.0,
+      "mp": 7.8,
+      "mp_meta": 8.5,
+      "ticket": 108.09,
+      "ticket_meta": 110.0,
+      "nps": 72,
+      "nps_meta": 75,
+      "margem": 28.4,
+      "margem_meta": 28.0,
+      "ecommerce": 1.2,
+      "digital_tele": 2.6,
+      "filiais_ok": 178,
+      "filiais_total": 293,
+      "canal_fisica_pct": 78,
+      "canal_digital_pct": 22,
+      "canal_fisica_val": 33.3,
+      "canal_digital_val": 9.4,
+      "canal_fisica_cresc": 21,
+      "canal_digital_cresc": 76
+    },
+    "regionais": [
+      {
+        "reg": "GV",
+        "div": "MG",
+        "nome": "Gov. Valadares",
+        "fat": "R$ 7,2M",
+        "vs_meta": -4.1,
+        "cresc": 18.2,
+        "margem": 27.8,
+        "mp": 7.2,
+        "filiais": 32,
+        "status": "atencao"
+      },
+      {
+        "reg": "VA",
+        "div": "MG",
+        "nome": "Vale do Aço",
+        "fat": "R$ 6,1M",
+        "vs_meta": -5.8,
+        "cresc": 16.4,
+        "margem": 26.9,
+        "mp": 6.8,
+        "filiais": 22,
+        "status": "desvio"
+      },
+      {
+        "reg": "VA2",
+        "div": "MG",
+        "nome": "Vale do Aço 2",
+        "fat": "R$ 4,3M",
+        "vs_meta": -3.2,
+        "cresc": 17.1,
+        "margem": 28.1,
+        "mp": 7.5,
+        "filiais": 17,
+        "status": "atencao"
+      },
+      {
+        "reg": "TO",
+        "div": "MG",
+        "nome": "Teófilo Otoni",
+        "fat": "R$ 5,4M",
+        "vs_meta": -6.1,
+        "cresc": 15.8,
+        "margem": 27.3,
+        "mp": 7.0,
+        "filiais": 25,
+        "status": "desvio"
+      },
+      {
+        "reg": "DIA",
+        "div": "MG",
+        "nome": "Diamantina",
+        "fat": "R$ 3,8M",
+        "vs_meta": 1.2,
+        "cresc": 20.4,
+        "margem": 29.0,
+        "mp": 8.1,
+        "filiais": 19,
+        "status": "ok"
+      },
+      {
+        "reg": "CA",
+        "div": "MG",
+        "nome": "Caratinga",
+        "fat": "R$ 3,2M",
+        "vs_meta": 2.4,
+        "cresc": 21.0,
+        "margem": 28.7,
+        "mp": 8.4,
+        "filiais": 18,
+        "status": "ok"
+      },
+      {
+        "reg": "ZM",
+        "div": "MG",
+        "nome": "Zona da Mata",
+        "fat": "R$ 2,9M",
+        "vs_meta": -2.8,
+        "cresc": 18.9,
+        "margem": 27.6,
+        "mp": 6.9,
+        "filiais": 14,
+        "status": "atencao"
+      },
+      {
+        "reg": "OP",
+        "div": "MG",
+        "nome": "Ouro Preto",
+        "fat": "R$ 2,7M",
+        "vs_meta": -4.5,
+        "cresc": 17.3,
+        "margem": 27.1,
+        "mp": 7.3,
+        "filiais": 14,
+        "status": "desvio"
+      },
+      {
+        "reg": "VJ",
+        "div": "MG",
+        "nome": "Vale do Jequit.",
+        "fat": "R$ 1,6M",
+        "vs_meta": -7.2,
+        "cresc": 14.1,
+        "margem": 26.4,
+        "mp": 6.5,
+        "filiais": 9,
+        "status": "desvio"
+      },
+      {
+        "reg": "PS",
+        "div": "ES/BA",
+        "nome": "Porto Seguro",
+        "fat": "R$ 3,6M",
+        "vs_meta": 3.8,
+        "cresc": 22.4,
+        "margem": 29.4,
+        "mp": 8.9,
+        "filiais": 20,
+        "status": "acima"
+      },
+      {
+        "reg": "BA",
+        "div": "ES/BA",
+        "nome": "Bahia Interior",
+        "fat": "R$ 2,4M",
+        "vs_meta": 1.6,
+        "cresc": 21.3,
+        "margem": 28.8,
+        "mp": 8.2,
+        "filiais": 16,
+        "status": "ok"
+      },
+      {
+        "reg": "VIT",
+        "div": "ES/BA",
+        "nome": "Vitória / ES",
+        "fat": "R$ 2,8M",
+        "vs_meta": 2.1,
+        "cresc": 23.7,
+        "margem": 29.8,
+        "mp": 9.1,
+        "filiais": 18,
+        "status": "acima"
+      },
+      {
+        "reg": "ES",
+        "div": "ES/BA",
+        "nome": "Espírito Santo",
+        "fat": "R$ 1,9M",
+        "vs_meta": 0.8,
+        "cresc": 20.9,
+        "margem": 28.3,
+        "mp": 8.0,
+        "filiais": 14,
+        "status": "ok"
+      },
+      {
+        "reg": "ILH",
+        "div": "ES/BA",
+        "nome": "Ilhéus",
+        "fat": "R$ 1,8M",
+        "vs_meta": 1.4,
+        "cresc": 21.8,
+        "margem": 28.6,
+        "mp": 8.3,
+        "filiais": 13,
+        "status": "ok"
+      },
+      {
+        "reg": "VCA",
+        "div": "ES/BA",
+        "nome": "Vitória Conquista",
+        "fat": "R$ 1,9M",
+        "vs_meta": 4.2,
+        "cresc": 24.1,
+        "margem": 30.1,
+        "mp": 9.4,
+        "filiais": 13,
+        "status": "acima"
+      }
+    ]
+  },
+  "mg": {
+    "label": "Divisional MG",
+    "filiais": 199,
+    "regionais_count": 9,
+    "meses": {
+      "Jan": {
+        "fat_real": 27.1,
+        "fat_meta": 29.0,
+        "nps_real": 102.3,
+        "nps_meta": 100,
+        "mc_real": 101.2,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 101.5,
+        "prod_meta": 100
+      },
+      "Fev": {
+        "fat_real": 29.3,
+        "fat_meta": 31.5,
+        "nps_real": 103.1,
+        "nps_meta": 100,
+        "mc_real": 88.4,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 92.1,
+        "prod_meta": 100
+      },
+      "Mar": {
+        "fat_real": 30.1,
+        "fat_meta": 35.0,
+        "nps_real": 104.2,
+        "nps_meta": 100,
+        "mc_real": null,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 71.8,
+        "prod_meta": 100
+      }
+    },
+    "total": {
+      "fat_real": 86.5,
+      "fat_meta": 95.5,
+      "fat_pct": 90.57,
+      "nps_real": 103.2,
+      "nps_meta": 100,
+      "mc_real": 88.4,
+      "mc_meta": 100,
+      "aud_real": null,
+      "aud_meta": 100,
+      "prod_real": 265.4,
+      "prod_meta": 300
+    },
+    "kpis": {
+      "fat": 29.3,
+      "fat_meta": 31.5,
+      "cresc": 17.4,
+      "cresc_meta": 22.0,
+      "mp": 7.3,
+      "mp_meta": 8.5,
+      "ticket": 105.4,
+      "ticket_meta": 110.0,
+      "nps": 70,
+      "nps_meta": 75,
+      "margem": 27.8,
+      "margem_meta": 28.0,
+      "ecommerce": 0.7,
+      "digital_tele": 1.4,
+      "filiais_ok": 108,
+      "filiais_total": 199,
+      "canal_fisica_pct": 84,
+      "canal_digital_pct": 16,
+      "canal_fisica_val": 24.6,
+      "canal_digital_val": 4.7,
+      "canal_fisica_cresc": 16,
+      "canal_digital_cresc": 58
+    },
+    "regionais": [
+      {
+        "reg": "GV",
+        "div": "MG",
+        "nome": "Gov. Valadares",
+        "fat": "R$ 7,2M",
+        "vs_meta": -4.1,
+        "cresc": 18.2,
+        "margem": 27.8,
+        "mp": 7.2,
+        "filiais": 32,
+        "status": "atencao"
+      },
+      {
+        "reg": "VA",
+        "div": "MG",
+        "nome": "Vale do Aço",
+        "fat": "R$ 6,1M",
+        "vs_meta": -5.8,
+        "cresc": 16.4,
+        "margem": 26.9,
+        "mp": 6.8,
+        "filiais": 22,
+        "status": "desvio"
+      },
+      {
+        "reg": "VA2",
+        "div": "MG",
+        "nome": "Vale do Aço 2",
+        "fat": "R$ 4,3M",
+        "vs_meta": -3.2,
+        "cresc": 17.1,
+        "margem": 28.1,
+        "mp": 7.5,
+        "filiais": 17,
+        "status": "atencao"
+      },
+      {
+        "reg": "TO",
+        "div": "MG",
+        "nome": "Teófilo Otoni",
+        "fat": "R$ 5,4M",
+        "vs_meta": -6.1,
+        "cresc": 15.8,
+        "margem": 27.3,
+        "mp": 7.0,
+        "filiais": 25,
+        "status": "desvio"
+      },
+      {
+        "reg": "DIA",
+        "div": "MG",
+        "nome": "Diamantina",
+        "fat": "R$ 3,8M",
+        "vs_meta": 1.2,
+        "cresc": 20.4,
+        "margem": 29.0,
+        "mp": 8.1,
+        "filiais": 19,
+        "status": "ok"
+      },
+      {
+        "reg": "CA",
+        "div": "MG",
+        "nome": "Caratinga",
+        "fat": "R$ 3,2M",
+        "vs_meta": 2.4,
+        "cresc": 21.0,
+        "margem": 28.7,
+        "mp": 8.4,
+        "filiais": 18,
+        "status": "ok"
+      },
+      {
+        "reg": "ZM",
+        "div": "MG",
+        "nome": "Zona da Mata",
+        "fat": "R$ 2,9M",
+        "vs_meta": -2.8,
+        "cresc": 18.9,
+        "margem": 27.6,
+        "mp": 6.9,
+        "filiais": 14,
+        "status": "atencao"
+      },
+      {
+        "reg": "OP",
+        "div": "MG",
+        "nome": "Ouro Preto",
+        "fat": "R$ 2,7M",
+        "vs_meta": -4.5,
+        "cresc": 17.3,
+        "margem": 27.1,
+        "mp": 7.3,
+        "filiais": 14,
+        "status": "desvio"
+      },
+      {
+        "reg": "VJ",
+        "div": "MG",
+        "nome": "Vale do Jequit.",
+        "fat": "R$ 1,6M",
+        "vs_meta": -7.2,
+        "cresc": 14.1,
+        "margem": 26.4,
+        "mp": 6.5,
+        "filiais": 9,
+        "status": "desvio"
+      }
+    ]
+  },
+  "esba": {
+    "label": "Divisional ES/BA",
+    "filiais": 94,
+    "regionais_count": 7,
+    "meses": {
+      "Jan": {
+        "fat_real": 12.3,
+        "fat_meta": 12.0,
+        "nps_real": 107.8,
+        "nps_meta": 100,
+        "mc_real": 106.4,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 107.2,
+        "prod_meta": 100
+      },
+      "Fev": {
+        "fat_real": 14.4,
+        "fat_meta": 14.0,
+        "nps_real": 107.1,
+        "nps_meta": 100,
+        "mc_real": 94.3,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 98.6,
+        "prod_meta": 100
+      },
+      "Mar": {
+        "fat_real": 15.2,
+        "fat_meta": 15.0,
+        "nps_real": 108.4,
+        "nps_meta": 100,
+        "mc_real": null,
+        "mc_meta": 100,
+        "aud_real": null,
+        "aud_meta": 100,
+        "prod_real": 81.4,
+        "prod_meta": 100
+      }
+    },
+    "total": {
+      "fat_real": 41.9,
+      "fat_meta": 41.0,
+      "fat_pct": 102.2,
+      "nps_real": 107.77,
+      "nps_meta": 100,
+      "mc_real": 94.3,
+      "mc_meta": 100,
+      "aud_real": null,
+      "aud_meta": 100,
+      "prod_real": 287.2,
+      "prod_meta": 300
+    },
+    "kpis": {
+      "fat": 14.4,
+      "fat_meta": 14.0,
+      "cresc": 24.2,
+      "cresc_meta": 22.0,
+      "mp": 8.8,
+      "mp_meta": 8.5,
+      "ticket": 113.9,
+      "ticket_meta": 110.0,
+      "nps": 76,
+      "nps_meta": 75,
+      "margem": 29.4,
+      "margem_meta": 28.0,
+      "ecommerce": 0.5,
+      "digital_tele": 1.2,
+      "filiais_ok": 70,
+      "filiais_total": 94,
+      "canal_fisica_pct": 71,
+      "canal_digital_pct": 29,
+      "canal_fisica_val": 10.2,
+      "canal_digital_val": 4.2,
+      "canal_fisica_cresc": 22,
+      "canal_digital_cresc": 91
+    },
+    "regionais": [
+      {
+        "reg": "PS",
+        "div": "ES/BA",
+        "nome": "Porto Seguro",
+        "fat": "R$ 3,6M",
+        "vs_meta": 3.8,
+        "cresc": 22.4,
+        "margem": 29.4,
+        "mp": 8.9,
+        "filiais": 20,
+        "status": "acima"
+      },
+      {
+        "reg": "BA",
+        "div": "ES/BA",
+        "nome": "Bahia Interior",
+        "fat": "R$ 2,4M",
+        "vs_meta": 1.6,
+        "cresc": 21.3,
+        "margem": 28.8,
+        "mp": 8.2,
+        "filiais": 16,
+        "status": "ok"
+      },
+      {
+        "reg": "VIT",
+        "div": "ES/BA",
+        "nome": "Vitória / ES",
+        "fat": "R$ 2,8M",
+        "vs_meta": 2.1,
+        "cresc": 23.7,
+        "margem": 29.8,
+        "mp": 9.1,
+        "filiais": 18,
+        "status": "acima"
+      },
+      {
+        "reg": "ES",
+        "div": "ES/BA",
+        "nome": "Espírito Santo",
+        "fat": "R$ 1,9M",
+        "vs_meta": 0.8,
+        "cresc": 20.9,
+        "margem": 28.3,
+        "mp": 8.0,
+        "filiais": 14,
+        "status": "ok"
+      },
+      {
+        "reg": "ILH",
+        "div": "ES/BA",
+        "nome": "Ilhéus",
+        "fat": "R$ 1,8M",
+        "vs_meta": 1.4,
+        "cresc": 21.8,
+        "margem": 28.6,
+        "mp": 8.3,
+        "filiais": 13,
+        "status": "ok"
+      },
+      {
+        "reg": "VCA",
+        "div": "ES/BA",
+        "nome": "Vitória Conquista",
+        "fat": "R$ 1,9M",
+        "vs_meta": 4.2,
+        "cresc": 24.1,
+        "margem": 30.1,
+        "mp": 9.4,
+        "filiais": 13,
+        "status": "acima"
+      }
+    ]
+  }
+};
+const CATS={"rede": [{"cat": "Farm. Popular", "jan": 42.55, "fev": 44.2, "mar": null, "tot": 43.37}, {"cat": "Medicamento", "jan": 26.56, "fev": 27.1, "mar": null, "tot": 26.83}, {"cat": "Ético/Vendas Totais", "jan": 8.47, "fev": 8.9, "mar": null, "tot": 8.68}, {"cat": "Genérico", "jan": 7.03, "fev": 7.2, "mar": null, "tot": 7.11}, {"cat": "Similar", "jan": 13.5, "fev": 13.8, "mar": null, "tot": 13.65}, {"cat": "OTC", "jan": 57.45, "fev": 58.1, "mar": null, "tot": 57.77}, {"cat": "Não Medicamento", "jan": 9.38, "fev": 9.6, "mar": null, "tot": 9.49}, {"cat": "Marca Própria", "jan": 5.87, "fev": 7.8, "mar": null, "tot": 6.83}, {"cat": "Vitaminas", "jan": 8.25, "fev": 8.5, "mar": null, "tot": 8.37}, {"cat": "Dermo", "jan": 4.39, "fev": 4.8, "mar": null, "tot": 4.59}, {"cat": "Suplemento", "jan": 2.17, "fev": 2.3, "mar": null, "tot": 2.23}], "mg": [{"cat": "Farm. Popular", "jan": 44.0, "fev": 45.1, "mar": null, "tot": 44.55}, {"cat": "Medicamento", "jan": 29.13, "fev": 29.8, "mar": null, "tot": 29.46}, {"cat": "Ético/Vendas Totais", "jan": 8.59, "fev": 8.7, "mar": null, "tot": 8.64}, {"cat": "Genérico", "jan": 5.89, "fev": 6.1, "mar": null, "tot": 5.99}, {"cat": "Similar", "jan": 13.18, "fev": 13.4, "mar": null, "tot": 13.29}, {"cat": "OTC", "jan": 55.99, "fev": 56.8, "mar": null, "tot": 56.39}, {"cat": "Não Medicamento", "jan": 7.82, "fev": 8.0, "mar": null, "tot": 7.91}, {"cat": "Marca Própria", "jan": 5.04, "fev": 7.3, "mar": null, "tot": 6.17}, {"cat": "Vitaminas", "jan": 7.77, "fev": 7.9, "mar": null, "tot": 7.83}, {"cat": "Dermo", "jan": 3.94, "fev": 4.2, "mar": null, "tot": 4.07}, {"cat": "Suplemento", "jan": 2.08, "fev": 2.2, "mar": null, "tot": 2.14}], "esba": [{"cat": "Farm. Popular", "jan": 38.4, "fev": 39.8, "mar": null, "tot": 39.1}, {"cat": "Medicamento", "jan": 22.3, "fev": 23.1, "mar": null, "tot": 22.7}, {"cat": "Ético/Vendas Totais", "jan": 9.1, "fev": 9.4, "mar": null, "tot": 9.25}, {"cat": "Genérico", "jan": 8.2, "fev": 8.6, "mar": null, "tot": 8.4}, {"cat": "Similar", "jan": 14.1, "fev": 14.5, "mar": null, "tot": 14.3}, {"cat": "OTC", "jan": 61.6, "fev": 62.4, "mar": null, "tot": 62.0}, {"cat": "Não Medicamento", "jan": 12.4, "fev": 12.8, "mar": null, "tot": 12.6}, {"cat": "Marca Própria", "jan": 8.1, "fev": 8.8, "mar": null, "tot": 8.45}, {"cat": "Vitaminas", "jan": 9.8, "fev": 10.2, "mar": null, "tot": 10.0}, {"cat": "Dermo", "jan": 5.6, "fev": 6.1, "mar": null, "tot": 5.85}, {"cat": "Suplemento", "jan": 2.8, "fev": 3.0, "mar": null, "tot": 2.9}]};
+const FILIAIS={CA:['RAUL SOARES','RODOVIARIA','INHAPIM','PRAÇA CONCEIÇÃO','OLEGÁRIO','MANHUAÇU'],GV:['CHISTE','MERCADO','IBITURUNA','PEROLA','JK','VILA ISA'],TO:['MATRIZ','GETULIO VARGAS','DROGALAR','PRAÇA TIRADENTES'],VA:['IPATINGA','IGREJA','BOM JARDIM','HORTO','CANAA'],VA2:['MELO VIANA','PANORAMA','ACESITA','TIMOTEO'],DIA:['NOVO CRUZEIRO','CAPELINHA','DIAMANTINA','GUANHAES'],OP:['PONTE NOVA','BARBACENA','CONSELHEIRO LAFAIETE'],VJ:['JEQUITINHONHA','ALMENARA','ITAOBIM'],ZM:['UBA','LEOPOLDINA','MURIAE','VIÇOSA'],PS:['PORTO SEGURO','EUNAPOLIS','NAVEGANTES','ITABELA'],BA:['MATRIZ','FAE','ITABATA','RONDELLI'],VIT:['ESPLANADA','LINHARES','COLATINA','ARACRUZ'],ILH:['ITABUNA','JORGE AMADO'],ES:['SÃO MATEUS','BARRA DE SÃO FRANCISCO'],VCA:['LAURO DE FREITAS','ITAPETINGA','VITOR BRITO']};
+const REGS_MG=['GV','VA','VA2','TO','DIA','CA','ZM','OP','VJ'];
+const REGS_ESBA=['PS','BA','VIT','ES','ILH','VCA'];
+
+const fmt=v=>v!=null?v.toFixed(2).replace('.',',')+'%':'–';
+const fmtMR=v=>v!=null?'R$ '+v.toFixed(1).replace('.',',')+'M':'–';
+const clr=v=>v==null?'empty':v>=100?'green':v>=90?'yellow':'red';
+const sign=(v,d=1)=>(v>=0?'+':'')+v.toFixed(d)+'%';
+const sLabel=s=>({ok:'No Plano',acima:'Acima Meta',atencao:'Atenção',desvio:'Desvio'}[s]);
+const sDot=s=>({ok:'b',acima:'g',atencao:'a',desvio:'r'}[s]||'a');
+const pill=(t,c)=>`<span class="pill ${c}">${t}</span>`;
+const catClr=v=>v==null?'emp':v>=20?'hi':v>=5?'mid':'lo';
+const pColor=(v,ok)=>ok?'var(--green)':'var(--red)';
+
+function renderKPIs(d){
+  const k=d._kpis_override||d.kpis;
+  const fatPct=k.fat/k.fat_meta*100;
+  const crescOk=k.cresc>=k.cresc_meta,mpOk=k.mp>=k.mp_meta,tickOk=k.ticket>=k.ticket_meta,npsOk=k.nps>=k.nps_meta,margOk=k.margem>=k.margem_meta;
+  document.getElementById('krow1').innerHTML=`
+    <div class="kcard"><div class="kico">💰</div><div class="klbl">Faturamento Total</div><div class="kval">${fmtMR(k.fat)}</div><div class="ksub">${pill('▲ +'+k.cresc+'%','up')} vs. período ant.</div><div class="kmeta">Meta ${fmtMR(k.fat_meta)} · Ating. <b style="color:${fatPct>=100?'var(--green)':'var(--amber)'}">${fatPct.toFixed(1)}%</b></div><div class="kbar"><div class="kbar-f ${fatPct>=100?'gn':fatPct>=90?'am':'rd'}" style="width:${Math.min(fatPct,100).toFixed(0)}%"></div></div></div>
+    <div class="kcard cy"><div class="kico">📈</div><div class="klbl">Crescimento Rede</div><div class="kval">+${k.cresc}%</div><div class="ksub">${pill('Meta '+k.cresc_meta+'%',crescOk?'up':'ne')}</div><div class="kmeta">Desvio: <b style="color:${crescOk?'var(--green)':'var(--red)'}">${sign(k.cresc-k.cresc_meta).replace('%',' p.p.')}</b></div><div class="kbar"><div class="kbar-f am" style="width:${Math.min(k.cresc/k.cresc_meta*100,100).toFixed(0)}%"></div></div></div>
+    <div class="kcard gn"><div class="kico">🏷️</div><div class="klbl">Marca Própria</div><div class="kval">${k.mp}%</div><div class="ksub">${pill('Meta '+k.mp_meta+'%',mpOk?'up':'dn')}</div><div class="kmeta">Ating. <b style="color:${mpOk?'var(--green)':'var(--red)'}">${(k.mp/k.mp_meta*100).toFixed(1)}%</b></div><div class="kbar"><div class="kbar-f gn" style="width:${Math.min(k.mp/k.mp_meta*100,100).toFixed(0)}%"></div></div></div>
+    <div class="kcard ${tickOk?'gn':'am'}"><div class="kico">🛒</div><div class="klbl">Ticket Médio</div><div class="kval sm">R$ ${k.ticket.toFixed(2).replace('.',',')}</div><div class="ksub">${pill((tickOk?'▲':'▼')+' R$'+k.ticket_meta.toFixed(0),tickOk?'up':'ne')}</div><div class="kmeta">Física R$112,4 · Digital R$98,7</div><div class="kbar"><div class="kbar-f ${tickOk?'gn':'am'}" style="width:${Math.min(k.ticket/k.ticket_meta*100,100).toFixed(0)}%"></div></div></div>
+    <div class="kcard pu"><div class="kico">⭐</div><div class="klbl">NPS</div><div class="kval">${k.nps}</div><div class="ksub">${pill('Meta '+k.nps_meta,npsOk?'up':'ne')}</div><div class="kmeta">Ating. <b style="color:${npsOk?'var(--green)':'var(--amber)'}">${(k.nps/k.nps_meta*100).toFixed(0)}%</b></div><div class="kbar"><div class="kbar-f am" style="width:${Math.min(k.nps/k.nps_meta*100,100).toFixed(0)}%"></div></div></div>`;
+  const k2=d._kpis_override||d.kpis;
+  const filPct=k2.filiais_ok/k2.filiais_total*100;
+  document.getElementById('krow2').innerHTML=`
+    <div class="kcard ${k2.margem>=k2.margem_meta?'gn':'rd'}"><div class="kico">📉</div><div class="klbl">Margem Produto</div><div class="kval sm">${k2.margem}%</div><div class="ksub">${pill((k2.margem>=k2.margem_meta?'▲ ':'▼ ')+k2.margem+'%',k2.margem>=k2.margem_meta?'up':'dn')}</div><div class="kmeta">Meta ${k2.margem_meta}% &nbsp;<span style="color:${k2.margem>=k2.margem_meta?'var(--green)':'var(--red)'}">${k2.margem>=k2.margem_meta?'✓ Acima':'✗ Abaixo'}</span></div><div class="kbar"><div class="kbar-f gn" style="width:${Math.min(k2.margem/k2.margem_meta*100,100).toFixed(0)}%"></div></div></div>
+    <div class="kcard gn"><div class="kico">🏪</div><div class="klbl">Filiais Acima da Meta</div><div class="kval sm">${k2.filiais_ok} / ${k2.filiais_total}</div><div class="ksub">${pill(filPct.toFixed(0)+'% da rede','up')}</div><div class="kmeta">${k2.filiais_total-k.filiais_ok} filiais em desvio</div><div class="kbar"><div class="kbar-f gn" style="width:${filPct.toFixed(0)}%"></div></div></div>
+    <div class="kcard cy"><div class="kico">📱</div><div class="klbl">Canal Digital</div><div class="kval sm">${k2.canal_digital_pct}%</div><div class="ksub">${pill('▲ +'+k2.canal_digital_cresc+'%','up')}</div><div class="kmeta">Loja Física: ${k2.canal_fisica_pct}% · ${fmtMR(k2.canal_digital_val)}</div><div class="kbar"><div class="kbar-f" style="width:${Math.min(k2.canal_digital_pct*3,100)}%"></div></div></div>`;
+}
+
+function renderCanal(d){
+  const k=d._kpis_override||d.kpis;
+  document.getElementById('canal-block').innerHTML=`
+    <div class="crow"><span class="ctag fis">Loja Física</span><div class="cbg"><div class="cfill" style="width:${k.canal_fisica_pct}%;background:linear-gradient(90deg,#0070C0,#004d90)"></div></div><span class="cpct">${k.canal_fisica_pct}%</span><span class="cval">${fmtMR(k.canal_fisica_val)}</span><span style="min-width:50px;text-align:right">${pill('+'+k.canal_fisica_cresc+'%','up')}</span></div>
+    <div class="crow"><span class="ctag dig">Digital</span><div class="cbg"><div class="cfill" style="width:${k.canal_digital_pct}%;background:linear-gradient(90deg,#00875a,#005e3e)"></div></div><span class="cpct" style="color:var(--green)">${k.canal_digital_pct}%</span><span class="cval">${fmtMR(k.canal_digital_val)}</span><span style="min-width:50px;text-align:right">${pill('+'+k.canal_digital_cresc+'%','up')}</span></div>`;
+}
+
+function renderBarChart(){
+  const key=document.getElementById('sdiv').value;
+  const periodo=getPeriodo();
+  // Mensal: barras mensais Set-Mar | Acumulado: barras acumuladas Jan, Jan+Fev, Jan+Fev+Mar*
+  const VALS_M={rede:[32.1,34.8,36.2,35.7,39.4,42.7,44.1],mg:[22.1,24.0,24.9,24.5,27.1,29.3,30.4],esba:[10.0,10.8,11.3,11.2,12.3,14.4,15.1]};
+  const VALS_A={rede:[39.4,82.1,126.2],mg:[27.1,56.4,86.5],esba:[12.3,26.7,41.9]};
+  const MN_A=['Jan','Jan+Fev','Acum.*'];
+  const VALS=periodo==='acumulado'?VALS_A:VALS_M;
+  const MN_use=periodo==='acumulado'?MN_A:null;
+  const VALS_ref=VALS_M; // keep original for ref
+  const MN=MN_use||['Set','Out','Nov','Dez','Jan','Fev','Mar*'];
+  const vals=VALS[key],maxV=Math.max(...vals)*1.12;
+  const bw=52,gap=28,pad=14,H=92;
+  let h='';
+  for(let i=1;i<=3;i++){
+    const gy=H-(i/3)*(H-10)-4;
+    h+=`<line x1="0" y1="${gy}" x2="580" y2="${gy}" stroke="#dce8f5" stroke-width="1"/>`;
+  }
+  vals.forEach((v,i)=>{
+    const x=pad+i*(bw+gap),bh=(v/maxV)*(H-16),y=H-bh;
+    const isL=i===vals.length-1;
+    h+=`<defs><linearGradient id="bg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${isL?'#00875a':'#0070C0'}"/><stop offset="100%" stop-color="${isL?'#e3f5ec':'#daeafa'}"/></linearGradient></defs>`;
+    h+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="url(#bg${i})" rx="4"/>`;
+    h+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="11" fill="${isL?'#00875a':'#002060'}" font-weight="700" font-family="Sora,sans-serif">${v}</text>`;
+    h+=`<text x="${x+bw/2}" y="${H+14}" text-anchor="middle" font-size="10" fill="${isL?'#00875a':'#5a7290'}" font-family="DM Sans,sans-serif">${MN[i]}</text>`;
+  });
+  const metaV=vals[5],metaY=H-(metaV/maxV)*(H-16);
+  h+=`<line x1="0" y1="${metaY}" x2="580" y2="${metaY}" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6,4" opacity=".65"/>`;
+  h+=`<text x="575" y="${metaY-4}" font-size="9.5" fill="#c0392b" text-anchor="end" font-family="Sora,sans-serif">META</text>`;
+  document.getElementById('bar-chart').innerHTML=h;
+}
+
+function renderIndResumo(d){
+  const m=d.meses,t=d.total,meses=Object.keys(m);
+  const cell=v=>v==null?'<span class="ind-cell empty">–</span>':`<span class="ind-cell ${clr(v)}">${fmt(v)}</span>`;
+  const cellFat=(r,me)=>{if(r==null||me==null)return'<span class="ind-cell empty">–</span>';const p=r/me*100;return`<span class="ind-cell ${clr(p)}">${p.toFixed(2).replace('.',',')}%</span>`;};
+  const rows=meses.map(mes=>{const r=m[mes];return`<tr><td>${mes}</td><td>${cellFat(r.fat_real,r.fat_meta)}</td><td>${cell(r.nps_real)}</td><td>${cell(r.mc_real)}</td><td>${cell(r.prod_real)}</td></tr>`;}).join('');
+  document.getElementById('ind-resumo').innerHTML=`<table class="ind-table" style="font-size:13px"><thead><tr><th style="width:64px">Mês</th><th>Fat.</th><th>NPS</th><th>M.C.</th><th>Prod.</th></tr></thead><tbody>${rows}<tr><td>Total</td><td>${cell(t.fat_pct)}</td><td>${cell(t.nps_real)}</td><td>${cell(t.mc_real)}</td><td>${cell(t.prod_real)}</td></tr></tbody></table>`;
+}
+
+function renderCatFoco(key){
+  const cats=CATS[key];
+  const ipcMap={rede:'3,36',mg:'3,36',esba:'3,40'};
+  const rows=cats.map(c=>`<tr><td>${c.cat}</td><td><span class="ipc-badge">${ipcMap[key]}</span></td><td><span class="cat-pct ${catClr(c.jan)}">${fmt(c.jan)}</span></td><td><span class="cat-pct ${catClr(c.fev)}">${fmt(c.fev)}</span></td><td><span class="cat-pct emp">–</span></td><td><span class="cat-pct ${catClr(c.tot)}">${fmt(c.tot)}</span></td></tr>`).join('');
+  document.getElementById('cat-foco-table').innerHTML=`<table class="cat-table"><thead><tr><th>Categoria</th><th>IPC</th><th>Janeiro</th><th>Fevereiro</th><th>Março</th><th>Acumulado</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderRegTable(d){
+  const key=document.getElementById('sdiv').value;
+  const periodo=getPeriodo();
+  // Use acumulado regionais when in that mode
+  if(periodo==='acumulado'){
+    const regAcum={
+      rede:[...REG_ACUM_MG,...REG_ACUM_ESBA],
+      mg:REG_ACUM_MG,
+      esba:REG_ACUM_ESBA
+    };
+    d={...d, regionais:regAcum[key]};
+  }
+  const divCol=key==='rede'?'<th>Divisional</th>':'';
+  const rows=d.regionais.map(r=>{
+    const vm=r.vs_meta,badge=r.div==='ES/BA'?'rbadge es':'rbadge';
+    return`<tr><td><span class="${badge}">${r.reg}</span> ${r.nome}</td>${key==='rede'?`<td style="color:var(--muted)">${r.div}</td>`:''}<td class="r" style="font-weight:700">${r.fat}</td><td class="r"><span style="color:${vm>=0?'var(--green)':'var(--red)'};font-weight:700">${vm>=0?'+':''}${vm.toFixed(1)}%</span></td><td class="r"><span style="color:${r.cresc>=22?'var(--green)':r.cresc>=18?'var(--amber)':'var(--red)'};font-weight:700">+${r.cresc}%</span></td><td class="r" style="color:var(--muted)">${r.margem.toFixed(1)}%</td><td class="r" style="color:var(--muted)">${r.mp.toFixed(1)}%</td><td class="r">${r.filiais}</td><td><span class="sem"><span class="sem-dot ${sDot(r.status)}"></span>${sLabel(r.status)}</span></td></tr>`;
+  }).join('');
+  document.getElementById('reg-table').innerHTML=`<table class="tbl"><thead><tr><th>Regional</th>${divCol}<th class="r">Faturamento</th><th class="r">vs. Meta</th><th class="r">Cresc. AA</th><th class="r">Margem</th><th class="r">MP%</th><th class="r">Filiais</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderDivCards(){
+  function spark(vals,col,colLight){
+    const mx=Math.max(...vals)*1.1;
+    const pts=vals.map((v,i)=>`${12+i*56},${46-(v/mx)*38}`).join(' ');
+    const lx=12+(vals.length-1)*56,ly=46-(vals[vals.length-1]/mx)*38;
+    const apts=`${12},46 ${pts} ${lx},46`;
+    return`<svg width="100%" height="50" viewBox="0 0 330 50" style="overflow:visible">
+      <defs><linearGradient id="ag${col.replace('#','')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".25"/><stop offset="100%" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="${apts}" fill="url(#ag${col.replace('#','')})"/>
+      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${lx}" cy="${ly}" r="3.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+      <text x="${lx+6}" y="${ly+4}" font-size="10" fill="${col}" font-weight="700" font-family="Sora,sans-serif">${vals[vals.length-1].toFixed(1)}</text>
+    </svg>`;
+  }
+  function card(d,isEs){
+    const k=d.kpis,fatPct=k.fat/k.fat_meta*100;
+    const vals=isEs?[10.0,10.8,11.3,11.2,12.3,14.4]:[22.1,24.0,24.9,24.5,27.1,29.3];
+    const col=isEs?'#00A8E8':'#0070C0';
+    return`<div class="dcard${isEs?' es':''}">
+      <div class="dname">${isEs?'🔹':'🔷'} ${d.label} <span style="font-size:11.5px;font-weight:400;color:var(--muted)">${d.filiais} filiais · ${d.regionais_count} regionais</span></div>
+      <div class="drow"><span class="dlbl">Faturamento</span><span class="dval">${fmtMR(k.fat)}</span></div>
+      <div class="drow"><span class="dlbl">vs. Meta</span><span class="dval" style="color:${fatPct>=100?'var(--green)':'var(--red)'}">${sign(k.fat-k.fat_meta,1)} &nbsp;${pill(fatPct>=100?'Acima Meta':'Desvio',fatPct>=100?'up':'dn')}</span></div>
+      <div class="drow"><span class="dlbl">Crescimento AA</span><span class="dval" style="color:${k.cresc>=22?'var(--green)':'var(--amber)'}">+${k.cresc}%</span></div>
+      <div class="drow"><span class="dlbl">Margem Produto</span><span class="dval" style="color:${k.margem>=k.margem_meta?'var(--green)':'var(--amber)'}"> ${k.margem}%</span></div>
+      <div class="drow"><span class="dlbl">Marca Própria</span><span class="dval" style="color:${k.mp>=k.mp_meta?'var(--green)':'var(--amber)'}"> ${k.mp}%</span></div>
+      <div class="drow"><span class="dlbl">Ticket Médio</span><span class="dval">R$ ${k.ticket.toFixed(2).replace('.',',')}</span></div>
+      <div class="drow"><span class="dlbl">NPS</span><span class="dval" style="color:${k.nps>=k.nps_meta?'var(--green)':'var(--amber)'}"> ${k.nps}</span></div>
+      <div class="drow"><span class="dlbl">Filiais Acima Meta</span><span class="dval" style="color:${k.filiais_ok/k.filiais_total>=.65?'var(--green)':'var(--amber)'}"> ${k.filiais_ok}/${k.filiais_total} · ${(k.filiais_ok/k.filiais_total*100).toFixed(0)}%</span></div>
+      <div style="margin-top:10px;font-size:9.5px;color:var(--dim);font-family:var(--font);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Faturamento Mensal (R$ M)</div>
+      ${spark(vals,col)}
+    </div>`;
+  }
+  document.getElementById('div-cards').innerHTML=card(DB.mg,false)+card(DB.esba,true);
+}
+
+function renderCanalDiv(){
+  function p(d,label,ico,isEs){
+    const k=d.kpis,ok=k.canal_digital_pct>=20;
+    return`<div class="panel"><div class="ptitle">${ico} ${label}</div>
+      <div class="crow"><span class="ctag fis">Loja Física</span><div class="cbg"><div class="cfill" style="width:${k.canal_fisica_pct}%;background:linear-gradient(90deg,#0070C0,#004d90)"></div></div><span class="cpct">${k.canal_fisica_pct}%</span><span class="cval">${fmtMR(k.canal_fisica_val)}</span><span style="min-width:50px;text-align:right">${pill('+'+k.canal_fisica_cresc+'%','up')}</span></div>
+      <div class="crow"><span class="ctag dig">Digital</span><div class="cbg"><div class="cfill" style="width:${k.canal_digital_pct}%;background:linear-gradient(90deg,#00875a,#005e3e)"></div></div><span class="cpct" style="color:var(--green)">${k.canal_digital_pct}%</span><span class="cval">${fmtMR(k.canal_digital_val)}</span><span style="min-width:50px;text-align:right">${pill('+'+k.canal_digital_cresc+'%','up')}</span></div>
+      <div style="margin-top:11px;padding:9px 11px;background:${ok?'var(--gbg)':'var(--abg)'};border-radius:6px;font-size:12.5px;color:${ok?'var(--green)':'var(--amber)'};border:1px solid ${ok?'#b2dfcc':'#f0d090'}">
+        ${ok?'✅ Digital acima de 20%. '+(isEs?'VIT e VCA lideram.':'Resultado positivo.'):'⚠️ Digital abaixo de 20%. Oportunidade em '+(isEs?'ILH.':'GV e VA.')}
+      </div></div>`;
+  }
+  document.getElementById('canal-div').innerHTML=p(DB.mg,'MG – Composição Canal','🔷',false)+p(DB.esba,'ES/BA – Composição Canal','🔹',true);
+}
+
+function renderIndDiv(){
+  function panel(d,label,ico){
+    const m=d.meses,t=d.total,meses=Object.keys(m);
+    const cell=v=>v==null?'<span class="ind-cell empty">–</span>':`<span class="ind-cell ${clr(v)}">${fmt(v)}</span>`;
+    const cellFat=(r,me)=>{if(r==null||me==null)return'<span class="ind-cell empty">–</span>';const p=r/me*100;return`<span class="ind-cell ${clr(p)}">${p.toFixed(2).replace('.',',')}%</span>`;};
+    const rows=meses.map(mes=>{const r=m[mes];return`<tr><td>${mes}</td><td>${cellFat(r.fat_real,r.fat_meta)}</td><td>${cell(r.nps_real)}</td><td>${cell(r.mc_real)}</td><td>${cell(r.aud_real)}</td><td>${cell(r.prod_real)}</td></tr>`;}).join('');
+    return`<div class="panel" style="overflow-x:auto"><div class="ptitle">${ico} ${label} – Indicadores de Vendas</div><table class="ind-table"><thead><tr><th style="width:72px">Mês</th><th>Fat.</th><th>NPS</th><th>M.Contrib.</th><th>Audit.</th><th>Produt.</th></tr></thead><tbody>${rows}<tr><td>Total</td><td>${cell(t.fat_pct)}</td><td>${cell(t.nps_real)}</td><td>${cell(t.mc_real)}</td><td>${cell(t.aud_real)}</td><td>${cell(t.prod_real)}</td></tr></tbody></table></div>`;
+  }
+  document.getElementById('ind-div').innerHTML=panel(DB.mg,'MG','🔷')+panel(DB.esba,'ES/BA','🔹');
+}
+
+function renderCatDiv(){
+  function catPanel(key,label,ico){
+    const cats=CATS[key];
+    const rows=cats.map(c=>`<tr><td>${c.cat}</td><td><span class="cat-pct ${catClr(c.jan)}">${fmt(c.jan)}</span></td><td><span class="cat-pct ${catClr(c.fev)}">${fmt(c.fev)}</span></td><td><span class="cat-pct ${catClr(c.tot)}">${fmt(c.tot)}</span></td></tr>`).join('');
+    return`<div class="panel" style="overflow-x:auto"><div class="ptitle">${ico} ${label} – Categorias Foco</div><table class="cat-table"><thead><tr><th>Categoria</th><th>Janeiro</th><th>Fevereiro</th><th>Acumulado</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  document.getElementById('cat-div').innerHTML=catPanel('mg','MG','🔷')+catPanel('esba','ES/BA','🔹');
+}
+
+function renderCmpTable(){
+  const km=DB.mg.kpis,ke=DB.esba.kpis,kr=DB.rede.kpis;
+  const best=(a,b)=>{const w=a>b?'MG':'ES/BA';return`<span class="sem"><span class="sem-dot g"></span>${w} ✅</span>`;};
+  const rows=[
+    ['Faturamento',fmtMR(km.fat),fmtMR(ke.fat),fmtMR(kr.fat),fmtMR(kr.fat_meta),best(km.fat,ke.fat)],
+    ['Crescimento AA','+'+km.cresc+'%','+'+ke.cresc+'%','+'+kr.cresc+'%','+'+kr.cresc_meta+'%',best(km.cresc,ke.cresc)],
+    ['Margem Produto',km.margem+'%',ke.margem+'%',kr.margem+'%',kr.margem_meta+'%',best(km.margem,ke.margem)],
+    ['Marca Própria',km.mp+'%',ke.mp+'%',kr.mp+'%',kr.mp_meta+'%',best(km.mp,ke.mp)],
+    ['Ticket Médio','R$'+km.ticket.toFixed(2).replace('.',','),'R$'+ke.ticket.toFixed(2).replace('.',','),'R$'+kr.ticket.toFixed(2).replace('.',','),'R$'+kr.ticket_meta.toFixed(0),best(km.ticket,ke.ticket)],
+    ['Canal Digital',km.canal_digital_pct+'%',ke.canal_digital_pct+'%',kr.canal_digital_pct+'%','20%',best(km.canal_digital_pct,ke.canal_digital_pct)],
+    ['NPS',''+km.nps,''+ke.nps,''+kr.nps,''+kr.nps_meta,best(km.nps,ke.nps)],
+    ['Filiais Acima Meta',(km.filiais_ok/km.filiais_total*100).toFixed(0)+'%',(ke.filiais_ok/ke.filiais_total*100).toFixed(0)+'%',(kr.filiais_ok/kr.filiais_total*100).toFixed(0)+'%','70%',best(km.filiais_ok/km.filiais_total,ke.filiais_ok/ke.filiais_total)],
+  ].map(r=>`<tr><td><b>${r[0]}</b></td><td class="r">${r[1]}</td><td class="r">${r[2]}</td><td class="r" style="font-weight:700">${r[3]}</td><td class="r" style="color:var(--dim)">${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+  document.getElementById('cmp-table').innerHTML=`<table class="tbl"><thead><tr><th>Indicador</th><th class="r">MG</th><th class="r">ES/BA</th><th class="r">Rede</th><th class="r">Meta</th><th>Melhor Perf.</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderRankDiv(){
+  function rtable(regs,ico,label){
+    const sorted=[...regs].sort((a,b)=>b.cresc-a.cresc);
+    const rows=sorted.map(r=>`<tr><td><span class="${r.div==='ES/BA'?'rbadge es':'rbadge'}">${r.reg}</span> ${r.nome}</td><td class="r" style="font-weight:700">${r.fat}</td><td class="r"><span style="color:${r.cresc>=22?'var(--green)':r.cresc>=18?'var(--amber)':'var(--red)'};font-weight:700">+${r.cresc}%</span></td><td><span class="sem"><span class="sem-dot ${sDot(r.status)}"></span>${sLabel(r.status)}</span></td></tr>`).join('');
+    return`<div class="panel"><div class="ptitle">${ico} ${label}</div><table class="tbl"><thead><tr><th>Regional</th><th class="r">Faturamento</th><th class="r">Crescimento</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  document.getElementById('rank-div').innerHTML=rtable(DB.mg.regionais,'🔷','MG – Ranking Regional')+rtable(DB.esba.regionais,'🔹','ES/BA – Ranking Regional');
+}
+
+function applyFilter(){
+  const key=document.getElementById('sdiv').value;
+  const periodo=getPeriodo();
+  const d=DB[key];
+  // Override kpis with period-specific data
+  const kpis_orig = d.kpis;
+  if(periodo==='acumulado') d._kpis_override=DB_ACUM[key];
+  else d._kpis_override=null;
+  const regSel=document.getElementById('sreg');
+  regSel.innerHTML='<option value="">Todas</option>';
+  const regs=key==='rede'?[...REGS_MG,...REGS_ESBA]:key==='mg'?REGS_MG:REGS_ESBA;
+  regs.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;regSel.appendChild(o);});
+  document.getElementById('sfil').innerHTML='<option value="">Todas</option>';
+  const nd=key==='rede'?'2 divisionais':key==='mg'?'Divisional MG':'Divisional ES/BA';
+  document.getElementById('finfo').textContent='📍 '+d.filiais+' filiais · '+nd+' · '+d.regionais_count+' regionais';
+  renderKPIs(d);renderCanal(d);renderBarChart();renderIndResumo(d);renderCatFoco(key);renderRegTable(d);
+}
+function fillFilial(){
+  const filSel=document.getElementById('sfil');
+  filSel.innerHTML='<option value="">Todas</option>';
+  const r=document.getElementById('sreg').value;
+  if(FILIAIS[r])FILIAIS[r].forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;filSel.appendChild(o);});
+}
+function getPeriodo(){
+  const btns=document.querySelectorAll('.tgl');
+  for(const b of btns){if(b.classList.contains('on'))return b.textContent.trim().toLowerCase();}
+  return 'mensal';
+}
+
+// Dados específicos para período acumulado (Jan+Fev+Mar*)
+const DB_ACUM={
+  rede: {fat:126.2,fat_meta:136.0,cresc:19.2,cresc_meta:22.0,mp:7.6,mp_meta:8.5,ticket:107.20,ticket_meta:110.0,nps:71,nps_meta:75,margem:28.1,margem_meta:28.0,filiais_ok:172,filiais_total:293,canal_fisica_pct:79,canal_digital_pct:21,canal_fisica_val:99.7,canal_digital_val:26.5,canal_fisica_cresc:19,canal_digital_cresc:68},
+  mg:   {fat:86.5, fat_meta:95.5, cresc:17.0,cresc_meta:22.0,mp:7.1,mp_meta:8.5,ticket:104.80,ticket_meta:110.0,nps:69,nps_meta:75,margem:27.5,margem_meta:28.0,filiais_ok:101,filiais_total:199,canal_fisica_pct:85,canal_digital_pct:15,canal_fisica_val:73.5,canal_digital_val:13.0,canal_fisica_cresc:14,canal_digital_cresc:52},
+  esba: {fat:41.9, fat_meta:41.0, cresc:23.5,cresc_meta:22.0,mp:8.6,mp_meta:8.5,ticket:112.40,ticket_meta:110.0,nps:75,nps_meta:75,margem:29.1,margem_meta:28.0,filiais_ok:68, filiais_total:94, canal_fisica_pct:72,canal_digital_pct:28,canal_fisica_val:30.2,canal_digital_val:11.7,canal_fisica_cresc:21,canal_digital_cresc:85}
+};
+
+// Regionais acumulado (crescimento ligeiramente diferente)
+const REG_ACUM_MG=[
+  {reg:'GV',div:'MG',nome:'Gov. Valadares',fat:'R$ 21,4M',vs_meta:-3.8,cresc:17.8,margem:27.5,mp:7.0,filiais:32,status:'atencao'},
+  {reg:'VA',div:'MG',nome:'Vale do Aço',fat:'R$ 18,2M',vs_meta:-5.2,cresc:15.9,margem:26.7,mp:6.5,filiais:22,status:'desvio'},
+  {reg:'VA2',div:'MG',nome:'Vale do Aço 2',fat:'R$ 12,8M',vs_meta:-2.9,cresc:16.8,margem:27.9,mp:7.3,filiais:17,status:'atencao'},
+  {reg:'TO',div:'MG',nome:'Teófilo Otoni',fat:'R$ 16,1M',vs_meta:-5.7,cresc:15.4,margem:27.1,mp:6.8,filiais:25,status:'desvio'},
+  {reg:'DIA',div:'MG',nome:'Diamantina',fat:'R$ 11,3M',vs_meta:1.4,cresc:20.1,margem:28.8,mp:7.9,filiais:19,status:'ok'},
+  {reg:'CA',div:'MG',nome:'Caratinga',fat:'R$ 9,5M',vs_meta:2.1,cresc:20.7,margem:28.5,mp:8.2,filiais:18,status:'ok'},
+  {reg:'ZM',div:'MG',nome:'Zona da Mata',fat:'R$ 8,6M',vs_meta:-2.5,cresc:18.5,margem:27.4,mp:6.7,filiais:14,status:'atencao'},
+  {reg:'OP',div:'MG',nome:'Ouro Preto',fat:'R$ 8,0M',vs_meta:-4.1,cresc:16.9,margem:26.9,mp:7.1,filiais:14,status:'desvio'},
+  {reg:'VJ',div:'MG',nome:'Vale do Jequit.',fat:'R$ 4,7M',vs_meta:-6.8,cresc:13.8,margem:26.2,mp:6.3,filiais:9,status:'desvio'},
+];
+const REG_ACUM_ESBA=[
+  {reg:'PS',div:'ES/BA',nome:'Porto Seguro',fat:'R$ 10,7M',vs_meta:3.5,cresc:22.1,margem:29.2,mp:8.7,filiais:20,status:'acima'},
+  {reg:'BA',div:'ES/BA',nome:'Bahia Interior',fat:'R$ 7,1M',vs_meta:1.4,cresc:21.0,margem:28.6,mp:8.0,filiais:16,status:'ok'},
+  {reg:'VIT',div:'ES/BA',nome:'Vitória / ES',fat:'R$ 8,3M',vs_meta:2.0,cresc:23.4,margem:29.6,mp:9.0,filiais:18,status:'acima'},
+  {reg:'ES',div:'ES/BA',nome:'Espírito Santo',fat:'R$ 5,6M',vs_meta:0.7,cresc:20.6,margem:28.1,mp:7.8,filiais:14,status:'ok'},
+  {reg:'ILH',div:'ES/BA',nome:'Ilhéus',fat:'R$ 5,4M',vs_meta:1.2,cresc:21.5,margem:28.4,mp:8.1,filiais:13,status:'ok'},
+  {reg:'VCA',div:'ES/BA',nome:'Vitória Conquista',fat:'R$ 5,7M',vs_meta:4.0,cresc:23.8,margem:29.9,mp:9.2,filiais:13,status:'acima'},
+];
+
+function tgl(btn){
+  btn.parentElement.querySelectorAll('.tgl').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  applyFilter();
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('page-exec').style.display=id==='exec'?'block':'none';
+  document.getElementById('page-div').style.display=id==='div'?'block':'none';
+  const titles={exec:'Visão Executiva – Rede <small>| Diretoria de Vendas</small>',div:'Visão Divisional – Comparativo <small>| Diretoria de Vendas</small>'};
+  document.getElementById('page-title-text').innerHTML=titles[id];
+}
+
+applyFilter();
+renderDivCards();renderCanalDiv();renderIndDiv();renderCatDiv();renderCmpTable();renderRankDiv();
+</script>
+</body>
+</html>
